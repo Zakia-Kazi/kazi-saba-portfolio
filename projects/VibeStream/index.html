@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeStream - Music Web App</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for additional icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        vibe: {
+                            darkest: '#12050F',
+                            dark: '#180914',
+                            sidebar: '#2A091E',
+                            accent: '#FF2A85',
+                            hover: '#E60067',
+                            lavender: '#E8D7F1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(24, 9, 20, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 42, 133, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 42, 133, 0.6);
+        }
+    </style>
+</head>
+<body class="h-full bg-vibe-darkest text-vibe-lavender font-sans overflow-hidden select-none">
+
+    <!-- Hidden Audio Element for actual playback -->
+    <audio id="audio-player"></audio>
+
+    <div id="app" class="flex h-screen w-full overflow-hidden">
+
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="w-64 bg-vibe-sidebar/60 backdrop-blur-xl border-r border-vibe-accent/15 flex flex-col justify-between hidden md:flex flex-shrink-0 z-20">
+            <div class="p-6">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 mb-8 cursor-pointer group" onclick="switchNav('home')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-vibe-accent to-vibe-hover flex items-center justify-center shadow-lg shadow-vibe-accent/30 group-hover:scale-105 transition-transform duration-300">
+                        <i class="fa-solid fa-headphones text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold tracking-wider bg-gradient-to-r from-white via-vibe-lavender to-vibe-accent bg-clip-text text-transparent">
+                            VibeStream
+                        </span>
+                        <span class="block text-[10px] text-vibe-accent uppercase tracking-widest font-semibold">Premium Audio</span>
+                    </div>
+                </div>
+
+                <!-- Nav Links -->
+                <nav class="space-y-1">
+                    <button onclick="switchNav('home')" id="nav-btn-home" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 bg-gradient-to-r from-vibe-accent/20 to-transparent text-white border-l-4 border-vibe-accent shadow-md">
+                        <i class="fa-solid fa-house text-vibe-accent w-5"></i> Home
+                    </button>
+                    <button onclick="switchNav('search')" id="nav-btn-search" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 text-vibe-lavender/70 hover:text-white hover:bg-white/5">
+                        <i class="fa-solid fa-magnifying-glass w-5"></i> Search
+                    </button>
+                    <button onclick="switchNav('library')" id="nav-btn-library" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 text-vibe-lavender/70 hover:text-white hover:bg-white/5">
+                        <i class="fa-solid fa-book-open w-5"></i> Your Library
+                    </button>
+                    <button onclick="switchNav('liked')" id="nav-btn-liked" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 text-vibe-lavender/70 hover:text-white hover:bg-white/5">
+                        <i class="fa-solid fa-heart text-vibe-accent w-5"></i> Liked Songs (<span id="sidebar-liked-count">3</span>)
+                    </button>
+                </nav>
+
+                <div class="my-6 border-t border-vibe-accent/20"></div>
+
+                <!-- Playlists Quick list -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between px-2 text-xs font-semibold text-vibe-lavender/50 uppercase tracking-wider">
+                        <span>Playlists</span>
+                        <button onclick="openCreatePlaylistModal()" class="hover:text-vibe-accent transition-colors"><i class="fa-solid fa-plus-square text-sm"></i></button>
+                    </div>
+                    <div id="sidebar-playlists" class="space-y-1 max-h-48 overflow-y-auto pr-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vibe Pass Upgrade Card -->
+            <div class="p-4 m-4 rounded-2xl bg-gradient-to-b from-[#3D0C2E]/60 to-vibe-sidebar/90 border border-vibe-accent/20">
+                <div class="flex items-center gap-2 mb-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-vibe-accent text-xs"></i>
+                    <span class="text-xs font-bold text-white uppercase tracking-wider">Vibe Pass</span>
+                </div>
+                <p class="text-[11px] text-vibe-lavender/70 mb-3">Unlimited high-fidelity streaming with zero ads.</p>
+                <button onclick="showNotification('Vibe Pass VIP activated successfully!')" class="w-full py-2 bg-gradient-to-r from-vibe-accent to-vibe-hover hover:brightness-110 rounded-xl text-xs font-bold text-white shadow-lg shadow-vibe-accent/25 transition-all">
+                    Upgrade Now
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 flex flex-col h-full bg-gradient-to-b from-vibe-sidebar via-vibe-dark to-vibe-darkest overflow-y-auto pb-28">
+            
+            <!-- TOP HEADER BAR -->
+            <header class="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-vibe-dark/80 backdrop-blur-md border-b border-vibe-accent/10">
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-vibe-lavender/40 text-sm"></i>
+                    <input type="text" id="main-search-input" oninput="handleSearchInput(event)" placeholder="Search tracks, artists, genres, or albums..." class="w-full pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-full text-sm text-white placeholder-vibe-lavender/40 focus:outline-none focus:border-vibe-accent focus:ring-1 focus:ring-vibe-accent transition-all">
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button onclick="openCreatePlaylistModal()" class="hidden sm:flex items-center gap-2 text-xs font-medium px-4 py-2 rounded-full border border-vibe-accent/30 hover:bg-vibe-accent/10 text-white transition-colors">
+                        <i class="fa-solid fa-plus text-vibe-accent"></i> New Playlist
+                    </button>
+                    <div class="flex items-center gap-3 pl-2 border-l border-white/10">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Avatar" class="w-9 h-9 rounded-full object-cover border-2 border-vibe-accent">
+                        <div class="hidden lg:block text-left">
+                            <p class="text-xs font-bold text-white">Alex Rivera</p>
+                            <p class="text-[10px] text-vibe-accent font-semibold uppercase">Premium VIP</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DYNAMIC VIEW CONTAINER -->
+            <div id="view-container" class="p-6 space-y-8">
+                <!-- Rendered dynamically by JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- BOTTOM STICKY PLAYER BAR -->
+    <footer class="fixed bottom-0 left-0 right-0 h-24 bg-vibe-darkest/95 backdrop-blur-2xl border-t border-vibe-accent/20 px-4 md:px-8 flex items-center justify-between z-30 shadow-2xl">
+        
+        <!-- Left: Current Track Info -->
+        <div class="flex items-center gap-3 w-1/4 min-w-[180px]">
+            <img id="player-cover" src="https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=400&q=80" alt="Cover" class="w-14 h-14 rounded-xl object-cover border border-white/10 shadow-lg">
+            <div class="overflow-hidden">
+                <h4 id="player-title" class="text-sm font-bold text-white truncate hover:underline cursor-pointer">Midnight City Lights</h4>
+                <p id="player-artist" class="text-xs text-vibe-lavender/60 truncate hover:underline cursor-pointer">Synthwave Collective</p>
+            </div>
+            <button id="player-like-btn" onclick="toggleCurrentLike()" class="ml-2 hidden sm:block text-vibe-lavender/40 hover:text-vibe-accent transition-colors">
+                <i class="fa-solid fa-heart text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Center: Controls & Seek bar -->
+        <div class="flex flex-col items-center gap-1 w-2/4 max-w-xl">
+            <div class="flex items-center gap-4 sm:gap-6">
+                <button onclick="toggleShuffle()" id="control-shuffle" class="text-xs text-vibe-lavender/40 hover:text-white transition-colors">
+                    <i class="fa-solid fa-shuffle"></i>
+                </button>
+                <button onclick="playPrevTrack()" class="text-vibe-lavender/80 hover:text-white transition-transform active:scale-95">
+                    <i class="fa-solid fa-backward-step text-lg"></i>
+                </button>
+                <button onclick="togglePlayPause()" id="play-pause-btn" class="w-10 h-10 rounded-full bg-gradient-to-r from-vibe-accent to-vibe-hover flex items-center justify-center text-white shadow-lg shadow-vibe-accent/30 hover:scale-105 active:scale-95 transition-all">
+                    <i id="play-pause-icon" class="fa-solid fa-play ml-0.5"></i>
+                </button>
+                <button onclick="playNextTrack()" class="text-vibe-lavender/80 hover:text-white transition-transform active:scale-95">
+                    <i class="fa-solid fa-forward-step text-lg"></i>
+                </button>
+                <button onclick="toggleRepeat()" id="control-repeat" class="text-xs text-vibe-lavender/40 hover:text-white transition-colors">
+                    <i class="fa-solid fa-repeat"></i>
+                </button>
+            </div>
+
+            <!-- Seek Bar -->
+            <div class="flex items-center gap-3 w-full">
+                <span id="current-time" class="text-[11px] font-mono text-vibe-lavender/50 w-8 text-right">0:00</span>
+                <input type="range" id="seek-slider" min="0" max="100" value="0" oninput="seekAudio(event)" class="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-vibe-accent focus:outline-none">
+                <span id="total-duration" class="text-[11px] font-mono text-vibe-lavender/50 w-8">2:45</span>
+            </div>
+        </div>
+
+        <!-- Right: Volume Controls -->
+        <div class="flex items-center justify-end gap-3 w-1/4 min-w-[120px]">
+            <button onclick="toggleMute()" id="volume-icon-btn" class="text-vibe-lavender/60 hover:text-white transition-colors">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.8" oninput="adjustVolume(event)" class="w-20 sm:w-24 h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-vibe-accent focus:outline-none">
+        </div>
+    </footer>
+
+    <!-- CREATE PLAYLIST MODAL -->
+    <div id="playlist-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-vibe-sidebar border border-vibe-accent/30 p-6 rounded-3xl w-full max-w-md shadow-2xl space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-list-music text-vibe-accent"></i> Create New Playlist
+            </h3>
+            <p class="text-xs text-vibe-lavender/70">Give your new playlist a catchy title and description.</p>
+            <div class="space-y-3">
+                <input type="text" id="new-playlist-name" placeholder="Playlist Name (e.g. Late Night Vibes)" class="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-vibe-lavender/40 focus:outline-none focus:border-vibe-accent">
+                <textarea id="new-playlist-desc" placeholder="Description (optional)" class="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-vibe-lavender/40 focus:outline-none focus:border-vibe-accent resize-none h-20"></textarea>
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button onclick="closeCreatePlaylistModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-vibe-lavender/70 hover:bg-white/5 transition-colors">Cancel</button>
+                <button onclick="submitNewPlaylist()" class="px-6 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-vibe-accent to-vibe-hover shadow-lg shadow-vibe-accent/30 transition-all">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast-notification" class="fixed top-6 right-6 z-50 transform translate-x-full transition-transform duration-300 bg-vibe-sidebar border border-vibe-accent text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+        <i class="fa-solid fa-circle-check text-vibe-accent text-lg"></i>
+        <span id="toast-message" class="text-xs font-bold">Action completed</span>
+    </div>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // Track Database with Royalty Free Audio Streams
+        const tracks = [
+            {
+                id: 1,
+                title: "Midnight City Lights",
+                artist: "Synthwave Collective",
+                album: "Neon Dreams",
+                duration: "2:45",
+                durationSec: 165,
+                cover: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=400&q=80",
+                audioUrl: "audio1.mp3",
+                category: "Synthwave",
+                plays: "1.4M",
+                liked: true
+            },
+            {
+                id: 2,
+                title: "Cosmic Horizons",
+                artist: "Astra Nebula",
+                album: "Starlight Voyage",
+                duration: "3:12",
+                durationSec: 192,
+                cover: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80",
+                audioUrl: "https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=chill-abstract-intention-12099.mp3",
+                category: "Chillout",
+                plays: "890K",
+                liked: false
+            },
+            {
+                id: 3,
+                title: "Burgundy Velvet Groove",
+                artist: "The Velvet Echoes",
+                album: "Midnight Lounge",
+                duration: "2:30",
+                durationSec: 150,
+                cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80",
+                audioUrl: "https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3?filename=lo-fi-hip-hop-114448.mp3",
+                category: "Lo-Fi",
+                plays: "2.1M",
+                liked: true
+            },
+            {
+                id: 4,
+                title: "Neon Pulse Beat",
+                artist: "Electra & The Circuit",
+                album: "Cyber Resonance",
+                duration: "2:55",
+                durationSec: 175,
+                cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=400&q=80",
+                audioUrl: "https://cdn.pixabay.com/download/audio/2022/10/14/audio_9939f792ed.mp3?filename=electronic-future-beats-117997.mp3",
+                category: "Electronic",
+                plays: "3.5M",
+                liked: false
+            },
+            {
+                id: 5,
+                title: "Deep Violet Chill",
+                artist: "Lunar Tide",
+                album: "Atmospherics",
+                duration: "3:40",
+                durationSec: 220,
+                cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=400&q=80",
+                audioUrl: "https://cdn.pixabay.com/download/audio/2022/08/02/audio_884fe92db1.mp3?filename=ambient-piano-amp-strings-10711.mp3",
+                category: "Ambient",
+                plays: "620K",
+                liked: false
+            },
+            {
+                id: 6,
+                title: "Electric Rose Radiance",
+                artist: "Kira Vibe",
+                album: "Magenta High",
+                duration: "2:18",
+                durationSec: 138,
+                cover: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=400&q=80",
+                audioUrl: "https://cdn.pixabay.com/download/audio/2022/05/16/audio_db6591201e.mp3?filename=tropical-house-11541.mp3",
+                category: "Pop/Dance",
+                plays: "4.8M",
+                liked: true
+            }
+        ];
+
+        const featuredArtists = [
+            { name: "Kira Vibe", role: "Pop / EDM", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80" },
+            { name: "Synthwave Collective", role: "Retrowave", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80" },
+            { name: "Velvet Echoes", role: "Jazz & Lo-Fi", image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80" },
+            { name: "Astra Nebula", role: "Ambient Electro", image: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=300&q=80" }
+        ];
+
+        let playlists = [
+            { id: 'p1', name: "Midnight Vibes 🌌", count: "24 tracks", desc: "Smooth synthwave & relaxing electronic" },
+            { id: 'p2', name: "Lo-Fi Study Session ☕", count: "48 tracks", desc: "Deep focus beats & soft piano" },
+            { id: 'p3', name: "Neon Workout ⚡", count: "18 tracks", desc: "High energy basslines for cardio" },
+            { id: 'p4', name: "Deep Focus Flow 🧠", count: "32 tracks", desc: "Ambient textures & gentle soundscapes" }
+        ];
+
+        // Application State
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let isShuffle = false;
+        let isRepeat = false;
+        let activeNav = 'home';
+        let searchQuery = '';
+        let previousVolume = 0.8;
+
+        const audio = document.getElementById('audio-player');
+
+        // Initialize App on Load
+        window.onload = function() {
+            renderSidebarPlaylists();
+            renderView();
+            loadTrack(currentTrackIndex);
+
+            audio.addEventListener('timeupdate', updateProgress);
+            audio.addEventListener('ended', handleTrackEnded);
+        };
+
+        // Navigation Switcher
+        function switchNav(navKey) {
+            activeNav = navKey;
+            searchQuery = '';
+            document.getElementById('main-search-input').value = '';
+            
+            // Update sidebar active classes
+            ['home', 'search', 'library', 'liked'].forEach(key => {
+                const btn = document.getElementById(`nav-btn-${key}`);
+                if (btn) {
+                    if (key === navKey) {
+                        btn.className = "w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 bg-gradient-to-r from-vibe-accent/20 to-transparent text-white border-l-4 border-vibe-accent shadow-md";
+                    } else {
+                        btn.className = "w-full flex items-center gap-4 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 text-vibe-lavender/70 hover:text-white hover:bg-white/5";
+                    }
+                }
+            });
+            renderView();
+        }
+
+        // Search Input Handler
+        function handleSearchInput(e) {
+            searchQuery = e.target.value.trim();
+            if (searchQuery && activeNav !== 'search') {
+                activeNav = 'search';
+            }
+            renderView();
+        }
+
+        // Render Dynamic Views
+        function renderView() {
+            const container = document.getElementById('view-container');
+            const track = tracks[currentTrackIndex];
+            const likedTracks = tracks.filter(t => t.liked);
+            
+            document.getElementById('sidebar-liked-count').innerText = likedTracks.length;
+
+            if (activeNav === 'home' && !searchQuery) {
+                container.innerHTML = `
+                    <!-- Hero Banner -->
+                    <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-vibe-accent/30 via-[#3D0C2E]/60 to-vibe-dark border border-vibe-accent/20 p-8 shadow-2xl">
+                        <div class="absolute right-0 top-0 bottom-0 w-1/2 opacity-30 pointer-events-none bg-cover bg-center" style="background-image: url('${track.cover}')"></div>
+                        <div class="relative z-10 max-w-lg space-y-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-vibe-accent/20 text-vibe-accent border border-vibe-accent/30">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Featured Spotlight
+                            </span>
+                            <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">${track.title}</h1>
+                            <p class="text-sm text-vibe-lavender/80 line-clamp-2">Immerse yourself in the captivating sounds of ${track.artist}. Featured in this week's curated trending charts.</p>
+                            <div class="flex items-center gap-4 pt-2">
+                                <button onclick="playSpecificTrack(${currentTrackIndex})" class="flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-vibe-accent to-vibe-hover hover:scale-105 text-white font-bold text-sm shadow-xl shadow-vibe-accent/30 transition-all duration-200">
+                                    <i class="fa-solid ${isPlaying && currentTrackIndex === currentTrackIndex ? 'fa-pause' : 'fa-play'}"></i>
+                                    ${isPlaying ? 'Pause Now' : 'Listen Now'}
+                                </button>
+                                <button onclick="toggleLike(${track.id})" class="p-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white transition-colors">
+                                    <i class="fa-solid fa-heart ${track.liked ? 'text-vibe-accent' : ''}"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recently Played -->
+                    <section class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-vibe-accent"></i> Recently Played</h2>
+                            <span class="text-xs text-vibe-accent hover:underline cursor-pointer font-semibold">See All</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                            ${tracks.slice(0, 6).map((t, idx) => `
+                                <div onclick="playSpecificTrack(${idx})" class="group relative p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-vibe-accent/30 transition-all duration-300 cursor-pointer ${currentTrackIndex === idx ? 'border-vibe-accent bg-vibe-accent/10' : ''}">
+                                    <div class="relative aspect-square rounded-xl overflow-hidden mb-3">
+                                        <img src="${t.cover}" alt="${t.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                        <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity ${currentTrackIndex === idx && isPlaying ? 'opacity-100 bg-black/50' : ''}">
+                                            <div class="w-10 h-10 rounded-full bg-vibe-accent flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+                                                <i class="fa-solid ${currentTrackIndex === idx && isPlaying ? 'fa-pause' : 'fa-play'} text-white"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <h3 class="text-sm font-semibold text-white truncate">${t.title}</h3>
+                                    <p class="text-xs text-vibe-lavender/60 truncate mt-0.5">${t.artist}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+
+                    <!-- Top Chart Hits -->
+                    <section class="space-y-4">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-chart-line text-vibe-accent"></i> Top Chart Hits</h2>
+                        <div class="bg-white/5 rounded-2xl border border-white/5 overflow-hidden">
+                            ${tracks.map((t, idx) => `
+                                <div onclick="playSpecificTrack(${idx})" class="flex items-center justify-between px-4 py-3 hover:bg-white/10 transition-colors cursor-pointer border-b border-white/5 last:border-none ${currentTrackIndex === idx ? 'bg-vibe-accent/15' : ''}">
+                                    <div class="flex items-center gap-4">
+                                        <span class="w-5 text-center text-xs font-mono ${currentTrackIndex === idx ? 'text-vibe-accent font-bold' : 'text-vibe-lavender/40'}">${idx + 1}</span>
+                                        <img src="${t.cover}" alt="${t.title}" class="w-10 h-10 rounded-lg object-cover">
+                                        <div>
+                                            <p class="text-sm font-semibold ${currentTrackIndex === idx ? 'text-vibe-accent' : 'text-white'}">${t.title}</p>
+                                            <p class="text-xs text-vibe-lavender/60">${t.artist} • <span class="text-vibe-lavender/40">${t.album}</span></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-6">
+                                        <span class="hidden sm:inline text-xs text-vibe-lavender/40">${t.plays} plays</span>
+                                        <button onclick="event.stopPropagation(); toggleLike(${t.id})" class="text-vibe-lavender/40 hover:text-vibe-accent transition-colors">
+                                            <i class="fa-solid fa-heart ${t.liked ? 'text-vibe-accent' : ''}"></i>
+                                        </button>
+                                        <span class="text-xs text-vibe-lavender/40 font-mono w-10 text-right">${t.duration}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+
+                    <!-- Featured Artists -->
+                    <section class="space-y-4">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-user-group text-vibe-accent"></i> Featured Artists</h2>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            ${featuredArtists.map(artist => `
+                                <div class="group p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 text-center transition-all cursor-pointer">
+                                    <div class="w-24 h-24 mx-auto mb-3 rounded-full overflow-hidden border-2 border-vibe-accent/30 group-hover:border-vibe-accent transition-colors shadow-lg">
+                                        <img src="${artist.image}" alt="${artist.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                    </div>
+                                    <h3 class="text-sm font-bold text-white group-hover:text-vibe-accent transition-colors">${artist.name}</h3>
+                                    <p class="text-xs text-vibe-lavender/50 mt-0.5">${artist.role}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            } else if (activeNav === 'search' || searchQuery) {
+                const filtered = tracks.filter(t => 
+                    t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    t.artist.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    t.album.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    t.category.toLowerCase().includes(searchQuery.toLowerCase())
+                );
+
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-vibe-accent"></i> ${searchQuery ? `Search Results for "${searchQuery}"` : 'Explore & Search Library'}
+                        </h2>
+                        ${filtered.length === 0 ? '<p class="text-sm text-vibe-lavender/50 py-8">No tracks or artists matching your search.</p>' : `
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                ${filtered.map(t => {
+                                    const origIdx = tracks.findIndex(item => item.id === t.id);
+                                    return `
+                                        <div onclick="playSpecificTrack(${origIdx})" class="group relative p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-vibe-accent/40 transition-all duration-300 cursor-pointer ${currentTrackIndex === origIdx ? 'border-vibe-accent bg-vibe-accent/10' : ''}">
+                                            <div class="relative aspect-square rounded-xl overflow-hidden mb-3">
+                                                <img src="${t.cover}" alt="${t.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <div class="w-10 h-10 rounded-full bg-vibe-accent flex items-center justify-center shadow-lg">
+                                                        <i class="fa-solid fa-play text-white"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <h3 class="text-sm font-semibold text-white truncate">${t.title}</h3>
+                                            <p class="text-xs text-vibe-lavender/60 truncate">${t.artist}</p>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            } else if (activeNav === 'library') {
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <h1 class="text-2xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-book-open text-vibe-accent"></i> Your Library & Playlists</h1>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${playlists.map(pl => `
+                                <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-vibe-accent/30 transition-all cursor-pointer">
+                                    <div class="w-16 h-16 rounded-xl bg-gradient-to-tr from-vibe-accent to-[#3D0C2E] flex items-center justify-center shadow-md">
+                                        <i class="fa-solid fa-music text-white text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-base font-bold text-white">${pl.name}</h3>
+                                        <p class="text-xs text-vibe-lavender/60 mt-1">${pl.desc}</p>
+                                        <span class="inline-block mt-2 text-[10px] text-vibe-accent uppercase font-bold">${pl.count}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (activeNav === 'liked') {
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-vibe-accent to-[#3D0C2E] flex items-center justify-center shadow-lg shadow-vibe-accent/20">
+                                <i class="fa-solid fa-heart text-white text-2xl"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-2xl font-bold text-white">Your Liked Songs</h1>
+                                <p class="text-xs text-vibe-lavender/60">${likedTracks.length} saved tracks</p>
+                            </div>
+                        </div>
+                        ${likedTracks.length === 0 ? '<div class="p-8 text-center bg-white/5 rounded-2xl border border-white/5"><p class="text-sm text-vibe-lavender/60">You haven\'t liked any songs yet!</p></div>' : `
+                            <div class="bg-white/5 rounded-2xl border border-white/5 overflow-hidden">
+                                ${likedTracks.map((t, idx) => {
+                                    const origIdx = tracks.findIndex(item => item.id === t.id);
+                                    return `
+                                        <div onclick="playSpecificTrack(${origIdx})" class="flex items-center justify-between px-4 py-3 hover:bg-white/10 transition-colors cursor-pointer border-b border-white/5 last:border-none ${currentTrackIndex === origIdx ? 'bg-vibe-accent/15' : ''}">
+                                            <div class="flex items-center gap-4">
+                                                <span class="w-6 text-xs text-vibe-lavender/40 font-mono text-center">${idx + 1}</span>
+                                                <img src="${t.cover}" alt="${t.title}" class="w-10 h-10 rounded-lg object-cover">
+                                                <div>
+                                                    <p class="text-sm font-semibold ${currentTrackIndex === origIdx ? 'text-vibe-accent' : 'text-white'}">${t.title}</p>
+                                                    <p class="text-xs text-vibe-lavender/60">${t.artist}</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-6">
+                                                <button onclick="event.stopPropagation(); toggleLike(${t.id})" class="text-vibe-accent hover:scale-110 transition-transform">
+                                                    <i class="fa-solid fa-heart"></i>
+                                                </button>
+                                                <span class="text-xs text-vibe-lavender/40 font-mono">${t.duration}</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+        }
+
+        // Render Sidebar Playlists List
+        function renderSidebarPlaylists() {
+            const listContainer = document.getElementById('sidebar-playlists');
+            listContainer.innerHTML = playlists.map(pl => `
+                <div class="px-3 py-2 rounded-lg text-xs text-vibe-lavender/70 hover:text-white hover:bg-white/5 cursor-pointer truncate transition-colors">
+                    ${pl.name}
+                </div>
+            `).join('');
+        }
+
+        // Load Track into Player
+        function loadTrack(index) {
+            currentTrackIndex = index;
+            const track = tracks[currentTrackIndex];
+            
+            audio.src = track.audioUrl;
+            document.getElementById('player-cover').src = track.cover;
+            document.getElementById('player-title').innerText = track.title;
+            document.getElementById('player-artist').innerText = track.artist;
+            document.getElementById('total-duration').innerText = track.duration;
+            
+            const likeBtn = document.getElementById('player-like-btn');
+            likeBtn.innerHTML = `<i class="fa-solid fa-heart text-lg ${track.liked ? 'text-vibe-accent' : ''}"></i>`;
+
+            if (isPlaying) {
+                audio.play().catch(err => {
+                    console.log("Playback deferred:", err);
+                    isPlaying = false;
+                    updatePlayPauseUI();
+                });
+            }
+            if (activeNav === 'home' || activeNav === 'liked' || activeNav === 'search') {
+                renderView();
+            }
+        }
+
+        // Play / Pause Toggle
+        function togglePlayPause() {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    isPlaying = true;
+                    updatePlayPauseUI();
+                }).catch(err => showNotification("Click anywhere on the page to enable audio playback!"));
+            } else {
+                audio.pause();
+                isPlaying = false;
+                updatePlayPauseUI();
+            }
+        }
+
+        function updatePlayPauseUI() {
+            const icon = document.getElementById('play-pause-icon');
+            if (isPlaying) {
+                icon.className = "fa-solid fa-pause ml-0.5";
+            } else {
+                icon.className = "fa-solid fa-play ml-0.5";
+            }
+            if (activeNav === 'home') renderView();
+        }
+
+        function playSpecificTrack(index) {
+            if (currentTrackIndex === index) {
+                togglePlayPause();
+            } else {
+                currentTrackIndex = index;
+                isPlaying = true;
+                loadTrack(currentTrackIndex);
+                audio.play();
+                updatePlayPauseUI();
+            }
+        }
+
+        function playNextTrack() {
+            if (isShuffle) {
+                currentTrackIndex = Math.floor(Math.random() * tracks.length);
+            } else {
+                currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+            }
+            isPlaying = true;
+            loadTrack(currentTrackIndex);
+            audio.play();
+            updatePlayPauseUI();
+        }
+
+        function playPrevTrack() {
+            currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
+            isPlaying = true;
+            loadTrack(currentTrackIndex);
+            audio.play();
+            updatePlayPauseUI();
+        }
+
+        function handleTrackEnded() {
+            if (isRepeat) {
+                audio.currentTime = 0;
+                audio.play();
+            } else {
+                playNextTrack();
+            }
+        }
+
+        // Progress and Seek
+        function updateProgress() {
+            if (audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                document.getElementById('seek-slider').value = percent;
+                
+                const mins = Math.floor(audio.currentTime / 60);
+                const secs = Math.floor(audio.currentTime % 60);
+                document.getElementById('current-time').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }
+        }
+
+        function seekAudio(e) {
+            const percent = e.target.value;
+            if (audio.duration) {
+                audio.currentTime = (percent / 100) * audio.duration;
+            }
+        }
+
+        // Volume & Mute
+        function adjustVolume(e) {
+            const vol = parseFloat(e.target.value);
+            audio.volume = vol;
+            updateVolumeIcon(vol);
+        }
+
+        function toggleMute() {
+            if (audio.volume > 0) {
+                previousVolume = audio.volume;
+                audio.volume = 0;
+                document.getElementById('volume-slider').value = 0;
+                updateVolumeIcon(0);
+            } else {
+                audio.volume = previousVolume || 0.8;
+                document.getElementById('volume-slider').value = audio.volume;
+                updateVolumeIcon(audio.volume);
+            }
+        }
+
+        function updateVolumeIcon(vol) {
+            const btn = document.getElementById('volume-icon-btn');
+            if (vol === 0) {
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark text-vibe-accent"></i>';
+            } else if (vol < 0.5) {
+                btn.innerHTML = '<i class="fa-solid fa-volume-low"></i>';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+            }
+        }
+
+        // Shuffle & Repeat toggles
+        function toggleShuffle() {
+            isShuffle = !isShuffle;
+            const btn = document.getElementById('control-shuffle');
+            btn.className = `text-xs transition-colors ${isShuffle ? 'text-vibe-accent font-bold' : 'text-vibe-lavender/40 hover:text-white'}`;
+            showNotification(isShuffle ? 'Shuffle mode enabled' : 'Shuffle mode disabled');
+        }
+
+        function toggleRepeat() {
+            isRepeat = !isRepeat;
+            const btn = document.getElementById('control-repeat');
+            btn.className = `text-xs transition-colors ${isRepeat ? 'text-vibe-accent font-bold' : 'text-vibe-lavender/40 hover:text-white'}`;
+            showNotification(isRepeat ? 'Repeat mode enabled' : 'Repeat mode disabled');
+        }
+
+        // Like / Unlike Track
+        function toggleLike(trackId) {
+            const track = tracks.find(t => t.id === trackId);
+            if (track) {
+                track.liked = !track.liked;
+                showNotification(track.liked ? `Added "${track.title}" to Liked Songs` : `Removed from Liked Songs`);
+                renderView();
+                if (tracks[currentTrackIndex].id === trackId) {
+                    const likeBtn = document.getElementById('player-like-btn');
+                    likeBtn.innerHTML = `<i class="fa-solid fa-heart text-lg ${track.liked ? 'text-vibe-accent' : ''}"></i>`;
+                }
+            }
+        }
+
+        function toggleCurrentLike() {
+            toggleLike(tracks[currentTrackIndex].id);
+        }
+
+        // Playlist Modals
+        function openCreatePlaylistModal() {
+            document.getElementById('playlist-modal').classList.remove('hidden');
+        }
+
+        function closeCreatePlaylistModal() {
+            document.getElementById('playlist-modal').classList.add('hidden');
+            document.getElementById('new-playlist-name').value = '';
+            document.getElementById('new-playlist-desc').value = '';
+        }
+
+        function submitNewPlaylist() {
+            const name = document.getElementById('new-playlist-name').value.trim();
+            const desc = document.getElementById('new-playlist-desc').value.trim() || "Custom user playlist";
+            if (!name) {
+                showNotification('Please enter a playlist name!');
+                return;
+            }
+            playlists.push({
+                id: 'p_' + Date.now(),
+                name: name,
+                count: '0 tracks',
+                desc: desc
+            });
+            renderSidebarPlaylists();
+            closeCreatePlaylistModal();
+            showNotification(`Playlist "${name}" created successfully!`);
+            if (activeNav === 'library') renderView();
+        }
+
+        // Notification Toast
+        function showNotification(message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('translate-x-full');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

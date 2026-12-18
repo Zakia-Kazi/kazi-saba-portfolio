@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>FC Barcelona</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+body{background:#004d98;color:#eef}
+.hero{height:70vh;background:url('images/Barca.webp') center/cover;position:relative}
+.hero:before{content:'';position:absolute;inset:0;background:rgba(186,12,47,.6)}
+.hero .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.hero h1{font-size:4rem}.hero p{font-size:1.2rem}
+.wrap{max-width:1200px;margin:auto;padding:40px 20px}
+.card{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.35);margin-bottom:30px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:24px}
+.logo{width:180px;background:#fff;padding:15px;border-radius:50%;display:block;margin:auto}
+h2{color:#fdb913;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.stat{background:#a50044;padding:18px;border-radius:14px;text-align:center}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.player{background:#004d98;border-radius:16px;overflow:hidden;transition:.3s}
+.player:hover{transform:translateY(-8px)}
+.player img{width:100%;height:260px;object-fit:cover}
+.player div{padding:14px}
+a.btn{display:inline-block;background:#a50044;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none}
+footer{text-align:center;padding:30px;background:#003566;margin-top:30px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.hero h1{font-size:2.5rem}}
+</style>
+</head>
+<body>
+<section class="hero"><div class="c"><div><h1>FC Barcelona</h1><p>Més que un club</p></div></div></section>
+<div class="wrap">
+<div class="card grid">
+<div><img class="logo" src="https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg" alt="logo"></div>
+<div>
+<h2>Club Information</h2>
+<p><b>Founded:</b> 1899</p>
+<p><b>Country:</b> Spain 🇪🇸</p>
+<p><b>League:</b> La Liga</p>
+<p><b>Stadium:</b> Spotify Camp Nou</p>
+<p><b>President:</b> Joan Laporta</p>
+<p><b>Manager:</b> Hansi Flick</p>
+<p><b>Nickname:</b> Blaugrana</p>
+<p><b>Motto:</b> Més que un club</p>
+</div></div>
+
+<div class="card">
+<h2>Achievements</h2>
+<div class="stats">
+<div class="stat"><h3>5</h3><p>UEFA Champions League</p></div>
+<div class="stat"><h3>27</h3><p>La Liga Titles</p></div>
+<div class="stat"><h3>31</h3><p>Copa del Rey</p></div>
+<div class="stat"><h3>5</h3><p>UEFA Super Cups</p></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Club History</h2>
+<p>Founded in 1899 by a group of Swiss, Catalan, German, and English footballers, FC Barcelona has become a symbol of Catalan culture and identity. Known for its distinct "tiki-taka" style of play and world-renowned La Masia academy, the club remains one of the most successful and supported football teams globally.</p>
+</div>
+
+<div class="card">
+<h2>Legendary Players</h2>
+<div class="players">
+<div class="player"><img src="images/Neymar.jpg"><div><h3>Neymar Jr</h3><p>The club's greatest player and all-time top scorer.</p></div></div>
+<div class="player"><img src="images/Cruyff.jpg"><div><h3>Johan Cruyff</h3><p>Revolutionized the club's philosophy and playing style.</p></div></div>
+<div class="player"><img src="images/Iniesta.jpg"><div><h3>Andrés Iniesta</h3><p>The midfield architect of Barcelona's golden era.</p></div></div>
+<div class="player"><img src="images/Yamal.jpg"><div><h3>Lamine Yamal</h3><p>A young talent showing great promise for the future.</p></div></div>
+<div class="player"><img src="images/Ronaldinho.jpg"><div><h3>Ronaldinho</h3><p>Brought magic and joy back to the Camp Nou.</p></div></div>
+<div class="player"><img src="images/Puyol.jpg"><div><h3>Carles Puyol</h3><p>The warrior captain and the heart of the defense.</p></div></div>
+</div>
+</div>
+
+<a class="btn" href="index.html">⬅ Back to Home</a>
+</div>
+<footer>© 2026 FC Barcelona Fan Page</footer>
+</body></html>

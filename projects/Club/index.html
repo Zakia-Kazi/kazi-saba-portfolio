@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football Clubs Directory</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body{background:#111;color:#fff}nav{background:#000;padding:15px;text-align:center;position:sticky;top:0}
+nav a{color:#fff;margin:0 15px;text-decoration:none}.club-container{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;padding:20px}
+.club{width:220px;background:#222;padding:15px;border-radius:10px;text-align:center}
+.club img{width:80px;height:80px;border-radius:50%;background:#fff}
+</style></head><body>
+<nav><a href="#home">Home</a><a href="#clubs">Clubs</a><a href="#feedback" style="color:#fff;margin:0 15px;text-decoration:none">Feedback</a></nav>
+<div class="container text-center my-5" id="home">
+<h1>⚽ Global Football Directory</h1>
+<input id="searchBox" onkeyup="filterClubs()" class="form-control w-50 mx-auto" placeholder="Search club">
+</div>
+<div id="clubs" class="club-container"></div>
+<script>
+const clubs=[{
+    name: "Real Madrid",
+    country: "Spain",
+    stadium: "Santiago Bernabéu",
+    manager: "Carlo Ancelotti",
+    logo: "https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg",
+    page: "real-madrid.html"
+},
+{
+    name: "Barcelona",
+    country: "Spain",
+    stadium: "Camp Nou",
+    manager: "Hansi Flick",
+    logo: "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg",
+    page: "barcelona.html"
+},{
+    name: "Manchester City",
+    country: "England",
+    stadium: "Etihad Stadium",
+    manager: "Pep Guardiola",
+    logo: "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg",
+    page: "manchester-city.html"
+},
+{
+    name: "Liverpool",
+    country: "England",
+    stadium: "Anfield",
+    manager: "Jürgen Klopp",
+    logo: "https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg",
+    page: "liverpool.html"
+},
+{
+    name: "Bayern Munich",
+    country: "Germany",
+    stadium: "Allianz Arena",
+    manager: "Julian Nagelsmann",
+    logo: "images/bayern.webp",
+    page: "bayern-munich.html"
+},
+{
+    name: "AC Milan",
+    country: "Italy",
+    stadium: "San Siro",
+    manager: "Stefano Pioli",
+    logo: "images/milan.webp",
+    page: "ac-milan.html"
+},
+{
+    name: "Juventus",
+    country: "Italy",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/juventus.webp",
+    page: "juventus.html"
+},
+{
+    name: "PSG",
+    country: "France",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/PSG.webp",
+    page: "psg.html"
+},
+{
+    name: "Chelsea",
+    country: "England",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/chelsea.webp",
+    page: "chelsea.html"
+},
+{
+    name: "Arsenal",
+    country: "England",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/arsenal.webp",
+    page: "arsenal.html"
+},{
+    name: "Manchester United",
+    country: "England",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/mu.webp",
+    page: "manchester-united.html"
+},{
+    name: "Inter Milan",
+    country: "Italy",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/inter_milan.webp",
+    page: "inter-milan.html"
+},{
+    name: "Borussia Dortmund",
+    country: "Germany",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/borussia.webp",
+    page: "borussia-dortmund.html"
+},{
+    name: "Atletico Madrid",
+    country: "Spain",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/Atletico_Madrid.webp",
+    page: "atletico-madrid.html"
+},{
+    name: "Napoli",
+    country: "Italy",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/napoli.webp",
+    page: "napoli.html"
+},{
+    name: "Ajax",
+    country: "Netherlands",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/ajax.png",
+    page: "ajax.html"
+},{
+    name: "Benfica",
+    country: "Portugal",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/benfica.webp",
+    page: "benfica.html"
+},{
+    name: "Porto",
+    country: "Portugal",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/porto.webp",
+    page: "porto.html"
+},{
+    name: "Bayer Leverkusen",
+    country: "Germany",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/bayer.webp",
+    page: "bayer-leverkusen.html"
+},{
+    name: "Tottenham Hotspur",
+    country: "England",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/tottenham.webp",
+    page: "tottenham-hotspur.html"
+},{
+    name: "AS Roma",
+    country: "Italy",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/roma.webp",
+    page: "as-roma.html"
+},{
+    name: "Lazio",
+    country: "Italy",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/lazio.webp",
+    page: "lazio.html"
+},{
+    name: "RB Leipzig",
+    country: "Germany",
+    stadium: "TBD Stadium",
+    manager: "TBD Manager",
+    logo: "images/leipzig.webp",
+    page: "rb-leipzig.html"
+},{
+    name:"Sevilla",
+    country:"Spain",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/sevilla.webp",
+    page:"sevilla.html"
+},{
+    name:"Galatasaray",
+    country:"Turkey",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/galatasaray.webp",
+    page:"galatasaray.html"
+},{
+    name:"Fenerbahce",
+    country:"Turkey",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/fenerbahce.webp",
+    page:"fenerbahce.html"
+},{
+    name:"Celtic",
+    country:"Scotland",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/celtic.webp",
+    page:"celtic.html"
+},{
+    name:"Rangers",
+    country:"Scotland",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/rangers.webp",
+    page:"rangers.html"
+},{
+    name:"Marseille",
+    country:"France",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/marseille.webp",
+    page:"marseille.html"
+},{
+    name:"Sporting CP",
+    country:"Portugal",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/sporting.webp",
+    page:"sporting-cp.html"
+},{
+    name:"Newcastle United",
+    country:"England",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/newcastle.webp",
+    page:"newcastle-united.html"
+},{
+    name:"Aston Villa",
+    country:"England",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/aston.webp",
+    page:"aston-villa.html"
+},{
+    name:"Brighton",
+    country:"England",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/brighton.webp",
+    page:"brighton.html"
+},{
+    name:"West Ham United",
+    country:"England",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/west_ham.webp",
+    page:"west-ham-united.html"
+},{
+    name:"Everton",
+    country:"England",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/everton.webp",
+    page:"everton.html"
+},{
+    name:"Leicester City",
+    country:"England",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/leicester.webp",
+    page:"leicester-city.html"
+},{
+    name:"Valencia",
+    country:"Spain",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/valencia.webp",
+    page:"valencia.html"
+},{
+    name:"Villarreal",
+    country:"Spain",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/villareal.webp",
+    page:"villarreal.html"
+},{
+    name:"Real Sociedad",
+    country:"Spain",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/Real_Sociedad.webp",
+    page:"real-sociedad.html"
+},{
+    name:"Athletic Bilbao",
+    country:"Spain",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/athletic.webp",
+    page:"athletic-bilbao.html"
+},{
+    name:"Real Betis",
+    country:"Spain",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/betis.webp",
+    page:"real-betis.html"
+},{
+    name:"Monaco",
+    country:"France",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/monaco.webp",
+    page:"monaco.html"
+},{
+    name:"Lyon",
+    country:"France",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/lyon.webp",
+    page:"lyon.html"
+},{
+    name:"Lille",
+    country:"France",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/lille.webp",
+    page:"lille.html"
+},{
+    name:"PSV Eindhoven",
+    country:"Netherlands",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/psv.webp",
+    page:"psv-eindhoven.html"
+},{
+    name:"Feyenoord",
+    country:"Netherlands",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/feyenoord.webp",
+    page:"feyenoord.html"
+},{
+    name:"Club Brugge",
+    country:"Belgium",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/brugge.webp",
+    page:"club-brugge.html"
+},{
+    name:"Anderlecht",
+    country:"Belgium",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/anderlecht.webp",
+    page:"anderlecht.html"
+},{
+    name:"Shakhtar Donetsk",
+    country:"Ukraine",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/shakhtar.webp",
+    page:"shakhtar-donetsk.html"
+},{
+    name:"Dinamo Zagreb",
+    country:"Croatia",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/dinamo.webp",
+    page:"dinamo-zagreb.html"
+},{
+    name:"Red Star Belgrade",
+    country:"Serbia",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/belgrade.webp",
+    page:"red-star-belgrade.html"
+},{
+    name:"Sparta Prague",
+    country:"Czech Republic",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/sparta.webp",
+    page:"sparta-prague.html"
+},{
+    name:"Basel",
+    country:"Switzerland",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/basel.webp",
+    page:"basel.html"
+},{
+    name:"Young Boys",
+    country:"Switzerland",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/young_boys.webp",
+    page:"young-boys.html"
+},{
+    name:"Flamengo",
+    country:"Brazil",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/flamengo.webp",
+    page:"flamengo.html"
+},{
+    name:"Palmeiras",
+    country:"Brazil",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/palmeiras.png",
+    page:"palmeiras.html"
+},{
+    name:"River Plate",
+    country:"Argentina",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/river_plate.webp",
+    page:"river-plate.html"
+},{
+    name:"Boca Juniors",
+    country:"Argentina",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/boca_juniors.webp",
+    page:"boca-juniors.html"
+},{
+    name:"Al Hilal",
+    country:"Saudi Arabia",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/hilal.webp",
+    page:"al-hilal.html"
+},{
+    name:"Al Nassr",
+    country:"Saudi Arabia",
+    stadium:"TBD Stadium",
+    manager:"TBD Manager",
+    logo:"images/nasser.webp",
+    page:"al-nassr.html"
+}];
+const container=document.getElementById("clubs");
+clubs.forEach(club=>{
+container.innerHTML+=`
+<div class="club">
+<img src="${club.logo}">
+<h5>${club.name}</h5>
+<p>${club.country}</p>
+<button class="btn btn-primary btn-sm" onclick="location.href='${club.page}'">View Details</button>
+</div>`;
+});
+function filterClubs(){
+let q=document.getElementById("searchBox").value.toLowerCase();
+document.querySelectorAll(".club").forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?"":"none");
+}
+</script>
+<div id="feedback" class="container my-5 p-4 bg-dark rounded border border-secondary">
+<h3 class="text-center mb-3">Feedback Form</h3>
+<form id="feedbackForm">
+
+<input
+type="text"
+name="name"
+class="form-control mb-3"
+placeholder="Your Name"
+required>
+
+<input
+type="email"
+name="email"
+class="form-control mb-3"
+placeholder="Your Email"
+required>
+
+<textarea
+name="message"
+class="form-control mb-3"
+rows="4"
+placeholder="Write your feedback..."
+required></textarea>
+
+<button type="submit" class="btn btn-primary w-100">
+Submit
+</button>
+
+</form>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+emailjs.init("r4tUaxfcoss2TLCiH"); 
+
+document.getElementById("feedbackForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    emailjs.sendForm(
+        "service_e3zuaii",      
+        "template_y87augl",      
+        this
+    ).then(function(){
+        alert("Feedback sent successfully!");
+    }, function(error){
+        alert("Failed: " + JSON.stringify(error));
+    });
+});
+</script>
+</div>
+
+</body></html>

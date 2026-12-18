@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>FC Bayern Munich</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+body{background:#111;color:#eef}
+.hero{height:70vh;background:url('images/Bayern_bg.jpg') center/cover;position:relative}
+.hero:before{content:'';position:absolute;inset:0;background:rgba(215,0,32,.6)}
+.hero .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.hero h1{font-size:4rem}.hero p{font-size:1.2rem}
+.wrap{max-width:1200px;margin:auto;padding:40px 20px}
+.card{background:rgba(255,255,255,.05);backdrop-filter:blur(10px);border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.5);margin-bottom:30px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:24px}
+.logo{width:160px;background:#fff;padding:15px;border-radius:50%;display:block;margin:auto}
+h2{color:#ffcc00;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.stat{background:#d70020;padding:18px;border-radius:14px;text-align:center}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.player{background:#1a1a1a;border-radius:16px;overflow:hidden;transition:.3s}
+.player:hover{transform:translateY(-8px)}
+.player img{width:100%;height:260px;object-fit:cover}
+.player div{padding:14px}
+a.btn{display:inline-block;background:#d70020;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none}
+footer{text-align:center;padding:30px;background:#080808;margin-top:30px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.hero h1{font-size:2.5rem}}
+</style>
+</head>
+<body>
+<section class="hero"><div class="c"><div><h1>FC Bayern Munich</h1><p>Mia San Mia</p></div></div></section>
+<div class="wrap">
+<div class="card grid">
+<div><img class="logo" src="images/bayern.webp" alt="logo"></div>
+<div>
+<h2>Club Information</h2>
+<p><b>Founded:</b> 1900</p>
+<p><b>Country:</b> Germany 🇩🇪</p>
+<p><b>League:</b> Bundesliga</p>
+<p><b>Stadium:</b> Allianz Arena</p>
+<p><b>Manager:</b> Vincent Kompany</p>
+<p><b>Nickname:</b> Die Bayern / FC Hollywood</p>
+<p><b>Motto:</b> Mia san Mia (We are who we are)</p>
+</div></div>
+
+<div class="card">
+<h2>Achievements</h2>
+<div class="stats">
+<div class="stat"><h3>6</h3><p>UEFA Champions League</p></div>
+<div class="stat"><h3>33</h3><p>Bundesliga Titles</p></div>
+<div class="stat"><h3>20</h3><p>DFB-Pokal</p></div>
+<div class="stat"><h3>2</h3><p>FIFA Club World Cups</p></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Club History</h2>
+<p>Founded in 1900, FC Bayern Munich is Germany's most decorated club and a powerhouse in European football. Playing at the iconic Allianz Arena under the motto "Mia san Mia," the club is renowned for its winning mentality, world-class talent, and passionate fanbase.</p>
+</div>
+
+<div class="card">
+<h2>Legendary Players</h2>
+<div class="players">
+<div class="player"><img src="images/Gerd.avif"><div><h3>Gerd Müller</h3><p>The legendary "Der Bomber" and clinical goalscoring machine.</p></div></div>
+<div class="player"><img src="images/Franz.jpg"><div><h3>Franz Beckenbauer</h3><p>The legendary "Der Kaiser" who revolutionized the libero position.</p></div></div>
+<div class="player"><img src="images/Oliver.jpg"><div><h3>Oliver Kahn</h3><p>The fierce and iconic goalkeeper known as "The Titan."</p></div></div>
+<div class="player"><img src="images/Philipp.jpg"><div><h3>Philipp Lahm</h3><p>World Cup-winning captain and one of the finest full-backs ever.</p></div></div>
+<div class="player"><img src="images/Bastian.avif"><div><h3>Bastian Schweinsteiger</h3><p>The heartbeat of Bayern's midfield and an ultimate fan favorite.</p></div></div>
+<div class="player"><img src="images/Robert.webp"><div><h3>Robert Lewandowski</h3><p>Record-breaking striker and one of history's lethal marksmen.</p></div></div>
+</div>
+</div>
+
+<a class="btn" href="index.html">⬅ Back to Home</a>
+</div>
+<footer>© 2026 FC Bayern Munich Fan Page</footer>
+</body></html>
